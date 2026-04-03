@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#185FA5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tenses Quiz">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Tenses Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --past: #185FA5;
+    --past-l: #E6F1FB;
+    --present: #0F6E56;
+    --present-l: #E1F5EE;
+    --future: #993556;
+    --future-l: #FBEAF0;
+    --mixed: #BA7517;
+    --mixed-l: #FAEEDA;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text2: #5a6072;
+    --text3: #9ba3b5;
+    --border: rgba(0,0,0,0.08);
+    --radius: 16px;
+    --correct: #EAF3DE;
+    --correct-b: #639922;
+    --correct-t: #27500A;
+    --wrong: #FCEBEB;
+    --wrong-b: #E24B4A;
+    --wrong-t: #791F1F;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#0f1117;--card:#1a1d27;--text:#e8eaf0;--text2:#9ba3b5;--text3:#5a6072;
+      --border:rgba(255,255,255,0.08);
+      --past-l:#0d2a45;--present-l:#0a2e22;--future-l:#2e0f1b;--mixed-l:#2e1a00;
+      --correct:#1a3a0a;--correct-b:#639922;--correct-t:#c0dd97;
+      --wrong:#3a0a0a;--wrong-b:#E24B4A;--wrong-t:#f09595;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);}
+  #app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;}
+  
+  /* SCREENS */
+  .scr{display:none;flex-direction:column;height:100%;overflow-y:auto;overflow-x:hidden;}
+  .scr.active{display:flex;}
+
+  /* ---- HOME ---- */
+  .home-hero{
+    background:linear-gradient(135deg,var(--past) 0%,#0F6E56 100%);
+    padding:2.5rem 1.5rem 2rem;
+    text-align:center;
+    flex-shrink:0;
+  }
+  .home-icon{font-size:3rem;margin-bottom:.5rem;}
+  .home-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#fff;line-height:1.2;}
+  .home-sub{font-size:.85rem;color:rgba(255,255,255,.8);margin-top:.4rem;}
+  .home-body{padding:1.25rem;flex:1;}
+  .section-title{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem;}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+  .mode-card{
+    border-radius:var(--radius);
+    padding:1rem .85rem;
+    cursor:pointer;
+    border:1.5px solid transparent;
+    transition:transform .15s,box-shadow .15s;
+    position:relative;
+    overflow:hidden;
+  }
+  .mode-card:active{transform:scale(.96);}
+  .mc-past{background:var(--past-l);border-color:rgba(24,95,165,.2);}
+  .mc-present{background:var(--present-l);border-color:rgba(15,110,86,.2);}
+  .mc-future{background:var(--future-l);border-color:rgba(153,53,86,.2);}
+  .mc-mixed{background:var(--mixed-l);border-color:rgba(186,117,23,.2);}
+  .mc-icon{font-size:1.5rem;margin-bottom:.35rem;}
+  .mc-name{font-family:'Fredoka One',cursive;font-size:.95rem;margin-bottom:2px;}
+  .mc-past .mc-name{color:var(--past);}
+  .mc-present .mc-name{color:var(--present);}
+  .mc-future .mc-name{color:var(--future);}
+  .mc-mixed .mc-name{color:var(--mixed);}
+  .mc-hint{font-size:.7rem;color:var(--text2);line-height:1.3;}
+  .mc-count{position:absolute;top:8px;right:8px;font-size:.65rem;font-weight:700;padding:2px 6px;border-radius:10px;background:rgba(0,0,0,.06);color:var(--text2);}
+  
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+  .stat-card{background:var(--card);border-radius:12px;padding:.75rem;text-align:center;border:1px solid var(--border);}
+  .stat-num{font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--past);}
+  .stat-label{font-size:.68rem;color:var(--text3);margin-top:2px;}
+  
+  /* ---- QUIZ SCREEN ---- */
+  .quiz-header{
+    padding:.9rem 1rem .75rem;
+    display:flex;
+    align-items:center;
+    gap:.75rem;
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .back-btn{
+    width:36px;height:36px;border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:1rem;flex-shrink:0;
+    color:var(--text);
+  }
+  .quiz-title-wrap{flex:1;}
+  .quiz-mode-label{font-family:'Fredoka One',cursive;font-size:.95rem;}
+  .ql-pos{color:var(--past);}.ql-neg{color:var(--present);}.ql-qst{color:var(--future);}.ql-mix{color:var(--mixed);}
+  .quiz-progress-text{font-size:.72rem;color:var(--text3);margin-top:1px;}
+  .score-pill{
+    font-family:'Fredoka One',cursive;font-size:.9rem;
+    background:var(--past-l);color:var(--past);
+    padding:4px 10px;border-radius:20px;flex-shrink:0;
+  }
+  
+  .pb-bar{height:4px;background:var(--border);flex-shrink:0;}
+  .pb-fill{height:100%;transition:width .4s ease;border-radius:0 2px 2px 0;}
+  .pb-pos{background:var(--past);}.pb-neg{background:var(--present);}.pb-qst{background:var(--future);}.pb-mix{background:var(--mixed);}
+
+  .quiz-body{flex:1;padding:1rem;overflow-y:auto;}
+  
+  .q-number{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem;}
+  .q-text{font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.6;margin-bottom:.35rem;}
+  .q-hint-box{
+    display:inline-flex;align-items:center;gap:5px;
+    background:var(--mixed-l);color:var(--mixed);
+    font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:10px;margin-bottom:1rem;
+  }
+
+  .opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+  .opt-btn{
+    padding:12px 10px;border-radius:12px;
+    border:1.5px solid var(--border);
+    background:var(--card);
+    font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:600;
+    cursor:pointer;color:var(--text);text-align:left;
+    transition:all .15s;line-height:1.4;
+  }
+  .opt-btn:active{transform:scale(.97);}
+  .opt-btn:disabled{cursor:default;}
+  .opt-btn.correct{background:var(--correct);border-color:var(--correct-b);color:var(--correct-t);}
+  .opt-btn.wrong{background:var(--wrong);border-color:var(--wrong-b);color:var(--wrong-t);}
+  
+  .feedback-box{
+    padding:.75rem 1rem;border-radius:12px;
+    font-size:.88rem;font-weight:600;margin-bottom:1rem;
+    display:none;
+  }
+  .fb-ok{background:var(--correct);color:var(--correct-t);display:block;}
+  .fb-no{background:var(--wrong);color:var(--wrong-t);display:block;}
+  
+  .next-btn{
+    width:100%;padding:14px;border-radius:14px;
+    border:none;background:var(--text);color:var(--bg);
+    font-family:'Fredoka One',cursive;font-size:1.05rem;
+    cursor:pointer;display:none;transition:opacity .15s;
+  }
+  .next-btn:active{opacity:.8;}
+
+  /* ---- RESULTS SCREEN ---- */
+  .results-body{flex:1;overflow-y:auto;padding:1.5rem 1rem;}
+  .results-hero{text-align:center;margin-bottom:1.5rem;}
+  .res-stars{font-size:2.5rem;letter-spacing:6px;margin-bottom:.5rem;}
+  .res-score{font-family:'Fredoka One',cursive;font-size:3rem;color:var(--past);margin:.2rem 0;}
+  .res-msg{font-size:.95rem;color:var(--text2);margin-bottom:.5rem;}
+  .res-pct{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--text3);}
+  
+  .res-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem;}
+  .rs-card{background:var(--card);border-radius:12px;padding:.9rem;text-align:center;border:1px solid var(--border);}
+  .rs-num{font-family:'Fredoka One',cursive;font-size:1.5rem;}
+  .rs-num.ok{color:#3B6D11;}.rs-num.no{color:#A32D2D;}
+  .rs-label{font-size:.72rem;color:var(--text3);margin-top:2px;}
+  
+  .mistakes-section{margin-bottom:1.25rem;}
+  .mistakes-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem;}
+  .mistake-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:.85rem;margin-bottom:8px;
+    border-left:3px solid var(--wrong-b);
+  }
+  .mistake-q{font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:.4rem;line-height:1.4;}
+  .mistake-row{display:flex;gap:6px;align-items:flex-start;font-size:.8rem;margin-top:4px;}
+  .mistake-label{font-weight:700;flex-shrink:0;}
+  .ml-wrong{color:var(--wrong-t);}.ml-right{color:var(--correct-t);}
+  
+  .res-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:1rem;}
+  .btn-retry{
+    padding:13px;border-radius:13px;
+    background:var(--text);color:var(--bg);
+    border:none;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;
+  }
+  .btn-home{
+    padding:13px;border-radius:13px;
+    background:var(--card);color:var(--text);
+    border:1.5px solid var(--border);font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;
+  }
+
+  /* INSTALL BANNER */
+  #install-banner{
+    display:none;
+    background:var(--past);color:#fff;
+    padding:.75rem 1rem;font-size:.82rem;
+    align-items:center;gap:.75rem;flex-shrink:0;
+  }
+  #install-banner button{
+    background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);
+    color:#fff;border-radius:8px;padding:5px 12px;
+    font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  #install-banner .ib-close{background:none;border:none;font-size:1.1rem;padding:0;margin-left:auto;opacity:.7;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INSTALL BANNER -->
+  <div id="install-banner">
+    <span>📲 Install this app on your device!</span>
+    <button id="install-btn">Install</button>
+    <button class="ib-close" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="scr active" id="s-home">
+    <div class="home-hero">
+      <div class="home-icon">📖</div>
+      <div class="home-title">Tenses Quiz</div>
+      <div class="home-sub">2000+ questions · All 12 tenses · Negatives · Questions</div>
+    </div>
+    <div class="home-body">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-played">0</div>
+          <div class="stat-label">Quizzes played</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-score">0%</div>
+          <div class="stat-label">Avg score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-streak">0</div>
+          <div class="stat-label">Best streak</div>
+        </div>
+      </div>
+      
+      <div class="section-title">Choose your quiz</div>
+      <div class="mode-grid">
+        <div class="mode-card mc-past" onclick="startQuiz('positive')">
+          <div class="mc-count" id="cnt-pos">— Qs</div>
+          <div class="mc-icon">✅</div>
+          <div class="mc-name">All 12 Tenses</div>
+          <div class="mc-hint">Positive sentences across all tenses</div>
+        </div>
+        <div class="mode-card mc-present" onclick="startQuiz('negative')">
+          <div class="mc-count" id="cnt-neg">— Qs</div>
+          <div class="mc-icon">❌</div>
+          <div class="mc-name">Negatives</div>
+          <div class="mc-hint">did not, was not, will not...</div>
+        </div>
+        <div class="mode-card mc-future" onclick="startQuiz('question')">
+          <div class="mc-count" id="cnt-qst">— Qs</div>
+          <div class="mc-icon">❓</div>
+          <div class="mc-name">Questions</div>
+          <div class="mc-hint">Did you? Are you? Will you?...</div>
+        </div>
+        <div class="mode-card mc-mixed" onclick="startQuiz('mixed')">
+          <div class="mc-count" id="cnt-mix">— Qs</div>
+          <div class="mc-icon">🎯</div>
+          <div class="mc-name">Mixed Challenge</div>
+          <div class="mc-hint">All types combined!</div>
+        </div>
+      </div>
+      <div class="section-title">How it works</div>
+      <div style="background:var(--card);border-radius:14px;padding:1rem;border:1px solid var(--border);font-size:.85rem;color:var(--text2);line-height:1.7;">
+        Each quiz has <strong style="color:var(--text)">10 random questions</strong>. Choose the correct answer. At the end, see your score and review every mistake with the correct answer shown. Questions shuffle every time! 🌟
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="scr" id="s-quiz">
+    <div class="quiz-header">
+      <div class="back-btn" onclick="goHome()">←</div>
+      <div class="quiz-title-wrap">
+        <div class="quiz-mode-label" id="q-label">Positives</div>
+        <div class="quiz-progress-text" id="q-prog">Question 1 of 10</div>
+      </div>
+      <div class="score-pill" id="q-score-pill">0/0</div>
+    </div>
+    <div class="pb-bar"><div class="pb-fill" id="pb-fill" style="width:0%"></div></div>
+    <div class="quiz-body">
+      <div class="q-number" id="q-num">Question 1 of 10</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-hint-box" id="q-hint">💡 Hint</div>
+      <div class="opts-grid" id="q-opts"></div>
+      <div class="feedback-box" id="q-fb"></div>
+      <button class="next-btn" id="next-btn" onclick="nextQ()">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="scr" id="s-results">
+    <div class="quiz-header">
+      <div class="back-btn" onclick="goHome()">←</div>
+      <div class="quiz-title-wrap">
+        <div class="quiz-mode-label" id="r-label">Results</div>
+        <div class="quiz-progress-text">Quiz complete!</div>
+      </div>
+    </div>
+    <div class="results-body">
+      <div class="results-hero">
+        <div class="res-stars" id="r-stars">⭐⭐⭐</div>
+        <div class="res-score" id="r-score">10/10</div>
+        <div class="res-msg" id="r-msg">Amazing work!</div>
+        <div class="res-pct" id="r-pct">100%</div>
+      </div>
+      <div class="res-stats">
+        <div class="rs-card">
+          <div class="rs-num ok" id="r-correct">0</div>
+          <div class="rs-label">Correct</div>
+        </div>
+        <div class="rs-card">
+          <div class="rs-num no" id="r-wrong">0</div>
+          <div class="rs-label">Mistakes</div>
+        </div>
+      </div>
+      <div class="mistakes-section" id="mistakes-section"></div>
+      <div class="res-btns">
+        <button class="btn-retry" onclick="retryQuiz()">Try again</button>
+        <button class="btn-home" onclick="goHome()">← Home</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="questions.js"></script>
+<script src="questions2.js"></script>
+<script src="questions3.js"></script>
+<script>
+// State
+let quizSets = null;
+let currentMode = 'positive';
+let currentSet = [];
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let mistakes = [];
+let quizIdx = 0;
+let stats = {played:0, totalScore:0, bestStreak:0, currentStreak:0};
+
+// Mode config
+const MODES = {
+  positive: {label:'All 12 Tenses', pbClass:'pb-pos', labelClass:'ql-pos'},
+  negative: {label:'Negatives', pbClass:'pb-neg', labelClass:'ql-neg'},
+  question: {label:'Questions', pbClass:'pb-qst', labelClass:'ql-qst'},
+  mixed:    {label:'Mixed Challenge', pbClass:'pb-mix', labelClass:'ql-mix'},
+};
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - .5); }
+function show(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadStats() {
+  try { stats = JSON.parse(localStorage.getItem('tqStats') || '{}');
+    stats.played = stats.played||0; stats.totalScore=stats.totalScore||0; stats.bestStreak=stats.bestStreak||0; stats.currentStreak=stats.currentStreak||0;
+  } catch(e){}
+}
+function saveStats() { try{localStorage.setItem('tqStats',JSON.stringify(stats));}catch(e){} }
+
+function updateHomeStats() {
+  document.getElementById('stat-played').textContent = stats.played;
+  document.getElementById('stat-score').textContent = stats.played ? Math.round(stats.totalScore/stats.played)+'%' : '0%';
+  document.getElementById('stat-streak').textContent = stats.bestStreak;
+}
+
+function initQuizSets() {
+  mergeExtraQuestions();
+  mergeExtraQuestions3();
+  quizSets = buildQuizSets();
+  document.getElementById('cnt-pos').textContent = quizSets.positive.length + ' Qs';
+  document.getElementById('cnt-neg').textContent = quizSets.negative.length + ' Qs';
+  document.getElementById('cnt-qst').textContent = quizSets.question.length + ' Qs';
+  document.getElementById('cnt-mix').textContent = quizSets.mixed.length + ' Qs';
+}
+
+function goHome() {
+  updateHomeStats();
+  show('s-home');
+}
+
+function startQuiz(mode) {
+  currentMode = mode;
+  currentSet = shuffle(quizSets[mode]).slice(0, 10);
+  currentQ = 0; score = 0; answered = false; mistakes = [];
+  
+  const m = MODES[mode];
+  const lbl = document.getElementById('q-label');
+  lbl.textContent = m.label;
+  lbl.className = 'quiz-mode-label ' + m.labelClass;
+  document.getElementById('r-label').textContent = m.label;
+  document.getElementById('r-label').className = 'quiz-mode-label ' + m.labelClass;
+  
+  const pb = document.getElementById('pb-fill');
+  pb.className = 'pb-fill ' + m.pbClass;
+  
+  show('s-quiz');
+  loadQ();
+}
+
+function loadQ() {
+  const q = currentSet[currentQ];
+  const total = currentSet.length;
+  const pct = (currentQ / total * 100);
+  
+  document.getElementById('pb-fill').style.width = pct + '%';
+  document.getElementById('q-num').textContent = 'Question ' + (currentQ+1) + ' of ' + total;
+  document.getElementById('q-prog').textContent = 'Question ' + (currentQ+1) + ' of ' + total;
+  document.getElementById('q-score-pill').textContent = score + '/' + currentQ;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-hint').textContent = '💡 ' + (q.tense ? q.tense.replace(/_/g,' ') : 'Hint');
+  document.getElementById('q-fb').textContent = '';
+  document.getElementById('q-fb').className = 'feedback-box';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('next-btn').textContent = currentQ + 1 >= total ? 'See Results 🎉' : 'Next →';
+  answered = false;
+  
+  const opts = shuffle(q.opts);
+  document.getElementById('q-opts').innerHTML = opts.map(o =>
+    `<button class="opt-btn" onclick="checkA(this,'${o.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">${o}</button>`
+  ).join('');
+}
+
+function checkA(btn, chosen) {
+  if (answered) return;
+  answered = true;
+  const q = currentSet[currentQ];
+  
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.ans) b.classList.add('correct');
+    else if (b.textContent === chosen && chosen !== q.ans) b.classList.add('wrong');
+  });
+  
+  const fb = document.getElementById('q-fb');
+  if (chosen === q.ans) {
+    score++;
+    fb.textContent = '✅ Correct! Well done!';
+    fb.className = 'feedback-box fb-ok';
+  } else {
+    fb.textContent = '❌ Correct answer: ' + q.ans;
+    fb.className = 'feedback-box fb-no';
+    mistakes.push({q: q.q, chosen: chosen, ans: q.ans});
+  }
+  document.getElementById('q-score-pill').textContent = score + '/' + (currentQ+1);
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQ() {
+  currentQ++;
+  if (currentQ >= currentSet.length) showResults();
+  else loadQ();
+}
+
+function showResults() {
+  document.getElementById('pb-fill').style.width = '100%';
+  const total = currentSet.length;
+  const pct = Math.round(score / total * 100);
+  const stars = pct === 100 ? '⭐⭐⭐' : pct >= 70 ? '⭐⭐' : '⭐';
+  const msg = pct === 100 ? 'Perfect! You are a tense master!' :
+              pct >= 80 ? 'Excellent! Nearly perfect!' :
+              pct >= 60 ? 'Good job! Keep practising!' :
+              pct >= 40 ? 'Getting there! Try again!' :
+              'Keep going — you can do it!';
+  
+  document.getElementById('r-stars').textContent = stars;
+  document.getElementById('r-score').textContent = score + '/' + total;
+  document.getElementById('r-msg').textContent = msg;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('r-correct').textContent = score;
+  document.getElementById('r-wrong').textContent = total - score;
+  
+  // Update stats
+  stats.played++;
+  stats.totalScore += pct;
+  if (pct === 100) { stats.currentStreak++; stats.bestStreak = Math.max(stats.bestStreak, stats.currentStreak); }
+  else stats.currentStreak = 0;
+  saveStats();
+  
+  // Mistakes review
+  const ms = document.getElementById('mistakes-section');
+  if (mistakes.length === 0) {
+    ms.innerHTML = '<div style="background:var(--correct);border-radius:12px;padding:1rem;color:var(--correct-t);font-weight:600;text-align:center;">🎉 No mistakes! Perfect round!</div>';
+  } else {
+    ms.innerHTML = `<div class="mistakes-title">Review your mistakes (${mistakes.length})</div>` +
+      mistakes.map(m => `
+        <div class="mistake-card">
+          <div class="mistake-q">${m.q}</div>
+          <div class="mistake-row"><span class="mistake-label ml-wrong">✗ Your answer:</span><span>${m.chosen}</span></div>
+          <div class="mistake-row"><span class="mistake-label ml-right">✓ Correct:</span><span>${m.ans}</span></div>
+        </div>`).join('');
+  }
+  
+  show('s-results');
+}
+
+function retryQuiz() { startQuiz(currentMode); }
+
+// PWA Install
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const result = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// Init
+loadStats();
+initQuizSets();
+updateHomeStats();
+</script>
+</body>
+</html>
